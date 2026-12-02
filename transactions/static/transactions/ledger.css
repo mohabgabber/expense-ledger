@@ -64,3 +64,6 @@ input,select { max-width:100%; min-height:2.5rem; background:#fff; border:1px so
   .table-panel th:first-child,.table-panel td:first-child { padding-inline-start:.55rem; }
   .table-panel th:last-child,.table-panel td:last-child { padding-inline-end:.55rem; }
 }
+
+.project-credit { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem 1rem; margin-block-start: 2rem; padding-block: 1rem; border-block-start: 1px solid #d4dbdf; font-size: .9rem; }
+.project-credit a { color: inherit; text-underline-offset: .22em; }
