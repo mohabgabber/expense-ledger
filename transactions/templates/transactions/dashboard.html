@@ -1,0 +1,47 @@
+{% extends "transactions/base.html" %}
+{% block actions %}<a class="button outline" href="{{ import_url }}">Import CSV</a><a class="button" href="{{ export_url }}">Export CSV</a>{% endblock %}
+{% block content %}
+<section class="toolbar" aria-label="Overview controls">
+<div><h1>Spending overview</h1><p class="period">{{ month|date:"F Y" }}{% if category %} · {{ category }}{% endif %}</p></div>
+<div class="tools">
+<form method="get" class="filters">
+<label>Month<input name="month" type="month" value="{{ month|date:'Y-m' }}"></label>
+<label>Category<select name="category"><option value="">All categories</option>
+{% for item in categories %}<option value="{{ item }}"{% if item == category %} selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+<button class="button outline" type="submit">Filter</button>
+</form>
+<a class="button add" href="{% url 'new' %}?month={{ month|date:'Y-m' }}">+ Add expense</a>
+</div>
+</section>
+<dl class="summary panel">
+<div><dt>Total spending</dt><dd><small>EGP</small> {{ total|floatformat:"2g" }}</dd></div>
+<div><dt>Transactions</dt><dd>{{ expenses|length }}</dd></div>
+<div><dt>Top category</dt><dd>{{ top.name|default:"—" }}</dd></div>
+</dl>
+<div class="columns">
+<section class="panel table-panel">
+<header class="section-head"><h2>Transactions</h2></header>
+{% if expenses %}
+<div class="table-scroll" role="region" aria-label="Transactions table" tabindex="0">
+<table>
+<thead><tr><th scope="col">Date</th><th scope="col">Description</th><th class="category-cell" scope="col">Category</th><th class="money" scope="col">Amount (EGP)</th><th class="row-actions" scope="col">Actions</th></tr></thead>
+<tbody>
+{% for expense in expenses %}
+<tr><td><time datetime="{{ expense.date|date:'Y-m-d' }}">{{ expense.date|date:"M j, Y" }}</time></td>
+<td><strong>{{ expense.description }}</strong>{% if expense.shop %}<span class="merchant">{{ expense.shop }}</span>{% endif %}<span class="category mobile-category">{{ expense.category }}</span></td>
+<td class="category-cell"><span class="category">{{ expense.category }}</span></td><td class="money">{{ expense.amount|floatformat:"2g" }}</td>
+<td class="row-actions"><a href="{% url 'edit' expense.pk %}" aria-label="Edit {{ expense.description }}">Edit</a></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% else %}<div class="empty"><h3>No expenses for this selection</h3><p>Add a transaction, import a CSV, or choose another month.</p></div>{% endif %}
+</section>
+<section class="panel chart-panel">
+<header class="section-head"><h2>By category</h2></header>
+{% if breakdown %}<ul class="chart">
+{% for entry in breakdown %}
+<li><div class="chart-label"><strong id="bar-{{ forloop.counter }}">{{ entry.name }}</strong><span>EGP {{ entry.amount|floatformat:"2g" }}</span></div>
+<progress max="100" value="{{ entry.percent }}" aria-labelledby="bar-{{ forloop.counter }}">{{ entry.percent }}%</progress></li>
+{% endfor %}
+</ul>{% else %}<p class="empty">Category totals appear when this selection has transactions.</p>{% endif %}
+</section></div>
+{% endblock %}

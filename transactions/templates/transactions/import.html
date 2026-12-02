@@ -1,0 +1,29 @@
+{% extends "transactions/base.html" %}
+{% block title %}Import CSV{% endblock %}
+{% block content %}
+<div class="narrow">
+<a class="back" href="{{ cancel_url }}">← Spending overview</a>
+<h1>Import CSV</h1><p>Use the Amounts, Date, Description and Shop columns. Category is optional.</p>
+<form class="panel entry" method="post" enctype="multipart/form-data">{% csrf_token %}
+{{ form.as_div }}<button class="button" type="submit">Preview import</button>
+</form>
+{% if errors %}
+<section class="panel entry errors" aria-label="Import errors"><h2>Rows to fix</h2><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></section>
+{% endif %}
+{% if pending %}
+<section class="panel entry"><h2>Import preview</h2><p>{{ count }} valid rows. {{ duplicates }} duplicate{{ duplicates|pluralize }} will be skipped.</p>
+{% if count > 50 %}<p>Showing the first 50 rows.</p>{% endif %}
+<div class="table-scroll" role="region" aria-label="Import preview table" tabindex="0"><table>
+<thead><tr><th scope="col">Description</th><th class="money" scope="col">EGP</th><th scope="col">Status</th></tr></thead>
+<tbody>{% for item, duplicate in pending %}
+<tr><td>{{ item.description }}</td><td class="money">{{ item.amount|floatformat:"2g" }}</td><td>{% if duplicate %}Duplicate{% else %}Ready{% endif %}</td></tr>
+{% endfor %}</tbody></table></div>
+{% if preview_token %}
+<form method="post" class="form-actions">{% csrf_token %}<input type="hidden" name="action" value="confirm">
+<input type="hidden" name="preview_token" value="{{ preview_token }}">
+<button type="submit" class="button">Confirm import</button>
+</form>{% endif %}
+</section>
+{% endif %}
+</div>
+{% endblock %}

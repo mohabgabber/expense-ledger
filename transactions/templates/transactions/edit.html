@@ -1,0 +1,13 @@
+{% extends "transactions/base.html" %}
+{% block title %}{% if expense %}Edit expense{% else %}Add expense{% endif %}{% endblock %}
+{% block content %}
+<div class="narrow">
+<a class="back" href="{{ cancel_url }}">← Spending overview</a>
+<h1>{% if expense %}Edit expense{% else %}Add expense{% endif %}</h1>
+<form class="panel entry" method="post">{% csrf_token %}
+{{ form.as_div }}
+<datalist id="categories">{% for category in categories %}<option value="{{ category }}">{% endfor %}</datalist>
+<div class="form-actions"><button class="button" type="submit">Save expense</button><a href="{{ cancel_url }}">Cancel</a>
+{% if expense %}<a class="danger-link" href="{% url 'delete' expense.pk %}">Delete expense</a>{% endif %}</div>
+</form></div>
+{% endblock %}

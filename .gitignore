@@ -1,2 +1,6 @@
 /expenses.csv
 /expenses.html
+/ledger.sqlite3*
+/.venv/
+__pycache__/
+*.py[cod]

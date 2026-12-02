@@ -1,0 +1,8 @@
+{% extends "transactions/base.html" %}
+{% block title %}Delete expense{% endblock %}
+{% block content %}
+<div class="narrow">
+<h1>Delete expense</h1><p>Remove “{{ expense.description }}” for EGP {{ expense.amount|floatformat:"2g" }}?</p>
+<form class="form-actions" method="post">{% csrf_token %}<button class="button danger" type="submit">Delete expense</button><a href="{{ cancel_url }}">Cancel</a></form>
+</div>
+{% endblock %}
